@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sleep Persona Quiz - G'nite Sleep Exhibition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Anuphan', sans-serif;
+            background: radial-gradient(circle at 50% 45%, #11132e 0%, #050612 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+
+        /* Top Pill */
+        .top-badge {
+            background: rgba(43, 45, 102, 0.4);
+            border: 1px solid rgba(100, 108, 255, 0.3);
+            padding: 6px 18px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: #b0b5ff;
+            letter-spacing: 0.5px;
+            margin-bottom: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .top-badge::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: #646cff;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #646cff;
+        }
+
+        /* Typography */
+        .header-container {
+            text-align: center;
+            margin-bottom: 35px;
+            max-width: 700px;
+        }
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(180deg, #ffffff 0%, #e2e5ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+        .subtitle {
+            font-size: 1rem;
+            color: #767b9b;
+            font-weight: 400;
+        }
+
+        /* Main Card */
+        .main-card {
+            width: 100%;
+            max-width: 580px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.05), 0 24px 48px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(30px);
+            border-radius: 24px;
+            padding: 45px 35px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Moon Icon */
+        .moon-icon-container {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #8a57ff 0%, #462cd6 100%);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+            box-shadow: 0 0 30px rgba(110, 68, 255, 0.3);
+            font-size: 2rem;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 16px;
+        }
+        .card-description {
+            font-size: 0.95rem;
+            color: #8c91b1;
+            line-height: 1.6;
+            margin-bottom: 35px;
+            font-weight: 300;
+            text-align: center;
+        }
+
+        /* Gradient Button */
+        .btn-gradient {
+            background: linear-gradient(90deg, #4d3df7 0%, #963bf5 100%);
+            color: #ffffff;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Anuphan', sans-serif;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 24px rgba(77, 61, 247, 0.35);
+        }
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(150, 59, 245, 0.5);
+            opacity: 0.95;
+        }
+
+        /* Quiz UI */
+        .quiz-ui { display: none; width: 100%; text-align: left; }
+        .progress-container { width: 100%; height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; margin-bottom: 25px; overflow: hidden; }
+        .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #4d3df7, #963bf5); transition: width 0.3s ease; }
+        .q-number { font-size: 0.85rem; color: #646cff; font-weight: 600; margin-bottom: 8px; text-transform: uppercase; }
+        .q-text { font-size: 1.25rem; font-weight: 500; color: #ffffff; margin-bottom: 25px; line-height: 1.4; }
+        .options-grid { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+        .option-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 16px 20px;
+            border-radius: 14px;
+            color: #cbd2f6;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            font-family: 'Anuphan', sans-serif;
+        }
+        .option-card:hover {
+            background: rgba(100, 108, 255, 0.08);
+            border-color: #646cff;
+            color: #ffffff;
+            transform: translateX(4px);
+        }
+
+        /* Result UI */
+        .result-ui { display: none; text-align: center; width: 100%; }
+        .animal-emoji { font-size: 4rem; margin-bottom: 10px; display: inline-block; }
+        .animal-name { font-size: 1.8rem; font-weight: 700; color: #ffd700; margin-bottom: 15px; }
+        .animal-desc { text-align: left; background: rgba(0,0,0,0.15); padding: 20px; border-radius: 16px; font-size: 0.9rem; line-height: 1.6; color: #a2a8cc; margin-bottom: 25px; }
+        
+        /* Product Recommendation Box (No Image Version) */
+        .product-adv { 
+            background: linear-gradient(135deg, rgba(77,61,247,0.12) 0%, rgba(150,59,245,0.12) 100%); 
+            border: 1px solid rgba(148,54,250,0.4); 
+            padding: 22px; 
+            border-radius: 18px; 
+            text-align: left; 
+            margin-bottom: 30px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        .product-adv h4 { color: #ffd700; margin-bottom: 8px; font-size: 1.1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .product-adv p { color: #cbd2f6; font-size: 0.9rem; line-height: 1.5; }
+
+        /* Footer */
+        footer {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.2);
+            text-align: center;
+            margin-top: 40px;
+            letter-spacing: 0.3px;
+        }
+    </style>
+</head>
+<body>
+
+    <div></div>
+
+    <main style="display: flex; flex-direction: column; align-items: center; width: 100%;">
+        <div class="top-badge">G'nite Sleep Exhibition</div>
+        
+        <div class="header-container">
+            <h1>วิเคราะห์พฤติกรรมการนอนของคุณ</h1>
+            <div class="subtitle">ค้นหา Sleep Persona พร้อมรับคำแนะนำผลิตภัณฑ์ G'nite ที่เหมาะกับคุณที่สุด</div>
+        </div>
+
+        <div class="main-card" id="quiz-wrapper">
+            
+            <!-- SCREEN 1: LANDING -->
+            <div id="landing-screen" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+                <div class="moon-icon-container">🌙</div>
+                <div class="card-title">แบบทดสอบ Sleep Persona Quiz</div>
+                <p class="card-description">
+                    เคยสงสัยไหมว่าทำไมเราถึงนอนไม่หลับ? หรือทำไมตื่นมาแล้วยังรู้สึกเพลียอยู่? มาร่วมทำแบบทดสอบวิเคราะห์พฤติกรรม 10 ข้อ เพื่อค้นหาว่าตัวคุณเป็นคนนอนแบบไหน พร้อมรับแนวทางดูแลสุขภาพการนอนให้ตรงจุดกับผลิตภัณฑ์ G'nite คู่ใจกันครับ
+                </p>
+                <button class="btn-gradient" onclick="startQuiz()">
+                    เริ่มทำแบบทดสอบกันเลย <span>➔</span>
+                </button>
+            </div>
+
+            <!-- SCREEN 2: INTERACTIVE QUESTIONS -->
+            <div id="quiz-screen" class="quiz-ui">
+                <div class="progress-container"><div class="progress-bar" id="bar-fill"></div></div>
+                <div class="q-number" id="q-count">Question 1 of 10</div>
+                <div class="q-text" id="q-question">กำลังดึงคำถามระบบ...</div>
+                <div class="options-grid" id="q-options"></div>
+            </div>
+
+            <!-- SCREEN 3: RESULT SCREEN (Text Only) -->
+            <div id="result-screen" class="result-ui">
+                <span class="animal-emoji" id="res-emoji">🐻</span>
+                <div class="animal-name" id="res-name">สายพันธุ์การนอน</div>
+                <div class="animal-desc" id="res-desc">คำอธิบายผลลัพธ์</div>
+                
+                <div class="product-adv">
+                    <h4 id="res-routine-title">✨ ผลิตภัณฑ์ G'nite แนะนำสำหรับคุณ</h4>
+                    <p id="res-routine-desc">รายละเอียดสินค้าและวิธีทานที่เหมาะกับสไตล์การนอนของคุณ</p>
+                </div>
+                
+                <button class="btn-gradient" onclick="location.reload()">
+                    ทำแบบทดสอบอีกครั้ง <span>➔</span>
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <footer>
+        © 2026 G'nite Exhibition. ข้อมูลอ้างอิงผลิตภัณฑ์แบรนด์ G'nite ในเครือ SAND-M
+    </footer>
+
+    <script>
+        const quizData = [
+            { q: "เมื่อถึงเวลาต้องเข้านอน พฤติกรรมปกติของคุณเป็นแบบไหน?", a: [{t:"หัวถึงหมอนปุ๊บ หลับปั๊บภายใน 5 นาที แทบไม่ฝัน", v:"bear"}, {t:"ไถมือถือดูโซเชียล/ซีรีส์ รู้ตัวอีกทีก็ตีสองตีสาม", v:"owl"}, {t:"พลิกตัวไปมา สมองคิดเรื่องกังวลไม่ยอมหยุด", v:"dolphin"}, {t:"นอนครบ 8 ชม. แต่วันรุ่งขึ้นก็ยังรู้สึกเพลียเหมือนนอนไม่พอ", v:"koala"}] },
+            { q: "เสียงนาฬิกาปลุกตอนเช้า ส่งผลต่อคุณอย่างไร?", a: [{t:"ตื่นได้ทันทีตามเวลา กระปรี้กระเปร่าพร้อมลุยงาน", v:"bear"}, {t:"ไม่อยากลุก เพราะรู้สึกเพิ่งได้นอนไปไม่กี่ชั่วโมงเอง", v:"owl"}, {t:"สะดุ้งตื่นง่ายมาก ตื่นมาแล้วรู้สึกหัวตื้อไม่สดชื่น", v:"dolphin"}, {t:"กด Snooze เลื่อนนาฬิกาซ้ำแล้วซ้ำเล่า ขอต่อเวลาอีกนิด", v:"koala"}] },
+            { q: "อะไรคืออุปสรรคใหญ่ที่สุดที่ทำให้คุณนอนหลับยาก?", a: [{t:"ไม่มีอุปสรรค แฮปปี้กับการนอนหลับมาก", v:"bear"}, {t:"ติดลมกับความบันเทิงรอบดึก ไม่อยากให้วันจบลง", v:"owl"}, {t:"ความเครียดและสภาวะคิดฟุ้งซ่านปิดสวิตช์ตัวเองไม่ได้", v:"dolphin"}, {t:"รู้สึกร่างกายไม่ผ่อนคลาย ตื่นมาก็ง่วงระหว่างวันอีก", v:"koala"}] },
+            { q: "ช่วงเวลา 1 ชั่วโมงก่อนนอน คุณมักทำกิจกรรมใดเป็นประจำ?", a: [{t:"ปิดไฟปล่อยใจสบายๆ นั่งสมาธิหรือฟังเพลงเบาๆ", v:"bear"}, {t:"ทำงาน เล่นเกม หรือดูคอนเทนต์ผ่านหน้าจอมือถือ", v:"owl"}, {t:"นอนคิดทบทวนเรื่องงานหรือเรื่องที่ต้องทำวันพรุ่งนี้", v:"dolphin"}, {t:"หาขนมขบเคี้ยวหรือของกินมื้อดึกกระแทกปากก่อนนอน", v:"koala"}] },
+            { q: "สภาพแวดล้อมห้องนอนแบบไหนที่ช่วยให้คุณมีความสุขที่สุด?", a: [{t:"ห้องที่มืดสนิท เงียบเชียบ และอุณหภูมิเย็นกำลังดี", v:"bear"}, {t:"เปิดทีวีหรือเปิดไฟสลัวทิ้งไว้เป็นเพื่อนแก้เหงา", v:"owl"}, {t:"ต้องเปิดเพลงบรรเลง หรือเปิดเสียงฝนตกช่วยคลายเครียด", v:"dolphin"}, {t:"เตียงหนานุ่มหนาแน่น มีหมอนข้างล้อมรอบตัวเยอะๆ", v:"koala"}] },
+            { q: "ระดับพลังงานของคุณในช่วงเวลาบ่ายโมงตรง (หลังมื้อเที่ยง) เป็นอย่างไร?", a: [{t:"สดชื่นดีไม่มีปัญหา ลุยงานช่วงบ่ายต่อได้สบาย", v:"bear"}, {t:"ตาจะปิด โหยหาคาเฟอีนหรือชาเย็นมาช่วยกระตุ้นด่วน", v:"owl"}, {t:"หัวตื้อ ตึงเครียด คิดงานสร้างสรรค์อะไรไม่ออกเลย", v:"dolphin"}, {t:"ง่วงเหงาหาวนอนอย่างรุนแรง นั่งสัปหงกคาโต๊ะทำงาน", v:"koala"}] },
+            { q: "เมื่อเผชิญหน้ากับความเครียดหนักๆ วงจรการนอนของคุณเปลี่ยนไปอย่างไร?", a: [{t:"ทิ้งตัวนอนหลับยาวเพื่อรีเซ็ตระบบสมองและร่างกาย", v:"bear"}, {t:"นอนดึกกว่าเดิมเพื่อหาอะไรดูชดเชยเวลาที่เครียดไป", v:"owl"}, {t:"นอนไม่หลับเลย สมองตื่นตัวค้าง ย้ำคิดย้ำทำทั้งคืน", v:"dolphin"}, {t:"นอนมาราธอน ขลุกอยู่บนเตียงทั้งวันไม่อยากลุกไปไหน", v:"koala"}] },
+            { q: "คุณรู้สึกว่าคุณภาพการหลับลึก (Deep Sleep) ของคุณอยู่ในระดับใด?", a: [{t:"หลับยาวรวดเดียวถึงเช้า นานๆ ทีจะฝันหรือตื่นกลางดึก", v:"bear"}, {t:"หลับๆ ตื่นๆ วงจรการนอนแปรปรวนไม่แน่นอน", v:"owl"}, {t:"สะดุ้งตื่นกลางดึกบ่อย หลับตื้น ได้ยินเสียงเบาๆ ก็ตื่น", v:"dolphin"}, {t:"รู้สึกเหมือนหลับลึก แต่วันรุ่งขึ้นตื่นมาแล้วมึนหัว", v:"koala"}] },
+            { q: "เครื่องดื่มประเภทไหนที่คุณขาดไม่ได้เลยในแต่ละวัน?", a: [{t:"น้ำเปล่าสะอาดบริสุทธิ์ หรือน้ำสมุนไพรอุ่นๆ", v:"bear"}, {t:"น้ำอัดลม ชานมไข่มุก หรือเครื่องดื่มรสหวาน", v:"owl"}, {t:"กาแฟดำเข้มข้น (อเมริกาโน่) อัดแน่นตลอดทั้งวัน", v:"dolphin"}, {t:"เครื่องดื่มชูกำลัง หรือกาแฟนมเน้นหวานมัน", v:"koala"}] },
+            { q: "หากให้คำนิยามคำว่า 'การนอนหลับ' สำหรับตัวคุณในปัจจุบัน?", a: [{t:"การชาร์จพลังงานที่แสนสุขและเต็มอิ่มในทุกวัน", v:"bear"}, {t:"ช่วงเวลาแห่งอิสระที่ไม่อยากรีบตัดจบด้วยการนอน", v:"owl"}, {t:"ภารกิจสุดยากลำบากที่ต้องพยายามทำในทุกๆ คืน", v:"dolphin"}, {t:"กิจกรรมโปรดที่อยากทำยาวนานตลอดยี่สิบสี่ชั่วโมง", v:"koala"}] }
+        ];
+
+        const animals = {
+            bear: { 
+                name: "🐻 หมีจำศีล (The Deep Sleeper)", 
+                desc: "คุณมีนาฬิกาชีวิตที่ดีเยี่ยม หลับง่ายและหลับลึกอย่างมีประสิทธิภาพ ระบบร่างกายฟื้นฟูตัวได้ดีเยี่ยม เป็นสไตล์การนอนที่สมดุลและน่าอิจฉาที่สุดครับ!", 
+                prod_title: "🍬 แนะนำ: G'nite Gummy รสองุ่นเคียวโฮ",
+                prod_desc: "เหมาะสำหรับคงระดับการนอนที่ดีไว้ให้เสถียร เคี้ยวอร่อยทานง่าย 2 ชิ้นก่อนนอน[cite: 3] มีส่วนผสมจากคาโมมายล์และเห็ดหลินจือ ช่วยให้หลับสนิทเต็มอิ่ม ตื่นมาพร้อมความสดชื่น[cite: 3]"
+            },
+            owl: { 
+                name: "🦉 นกฮูกราตรี (The Night Owl)", 
+                desc: "สมองของคุณจะแล่นและทรงพลังที่สุดในยามค่ำคืน แต่ต้องแลกมาด้วยเวลานอนที่ดึกเกินไป ทำให้วงจรเวลานอนแปรปรวน ตื่นเช้ามาแล้วรู้สึกอ่อนเพลีย", 
+                prod_title: "🍷 แนะนำ: ไนท์ไนท์ ช็อต (กลิ่นมิกซ์เบอร์รี่)",
+                prod_desc: "เหมาะสำหรับสายนอนดึกที่ต้องการหลับไวแบบเร่งด่วน![cite: 3] ดื่มง่ายเพียง 1 ช็อตก่อนนอน ช่วยให้ผ่อนคลาย ลดความเครียด หลับง่ายเต็มอิ่มแบบ Speedy น้ำตาล 0% ไม่อ้วน[cite: 3]"
+            },
+            dolphin: { 
+                name: "🐬 โลมาตื่นรู้ (The Light Sleeper)", 
+                desc: "คุณเป็นคนคิดเยอะ หลับตื้น และสะดุ้งตื่นง่ายมากเพราะความเครียดสะสม ปิดสวิตช์ความคิดตัวเองไม่ได้ ทำให้ร่างกายไม่ได้พักผ่อนสู่สภาวะหลับลึกอย่างแท้จริง", 
+                prod_title: "🍇 แนะนำ: G'nite EXTRA Gummy (สูตรแรงขึ้น 2 เท่า)",
+                prod_desc: "เหมาะสำหรับผู้ที่มีปัญหานอนไม่หลับเรื้อรังจากความเครียด[cite: 3] เพิ่มปริมาณสมุนไพรสกัด x2 และแอล-ธีอะนีน ช่วยให้หลับเร็วขึ้นและหลับนานต่อเนื่องตลอดคืน เคี้ยว 1-2 ชิ้นก่อนนอน กลิ่นแบล็กเคอร์แรนต์อร่อยทานง่าย[cite: 3]"
+            },
+            koala: { 
+                name: "🐨 โคอาล่าจอมเพลีย (The Oversleeper)", 
+                desc: "คุณใช้เวลานอนเยอะมาก แต่มักเป็นการนอนที่ไร้คุณภาพ ตื่นมาแล้วรู้สึกหัวตื้อ ไม่เฟรช และง่วงเหงาหาวนอนสัปหงกระหว่างวันบ่อยครั้ง เหมือนแบตเตอรี่ชาร์จไม่เข้า", 
+                prod_title: "🫐 แนะนำ: G'nite Gummy สูตร 0% Sugar หรือ สูตร Magnesium",
+                prod_desc: "เหมาะสำหรับผู้ที่นอนเท่าไหร่ก็ไม่สนิท[cite: 3] ตัวช่วยปรับคุณภาพในทุกชั่วโมงการนอนให้กลายเป็นการหลับที่ 'ลึกและมีประสิทธิภาพ'[cite: 3] คลายความอ่อนล้า ตื่นมาสมองโล่งสดชื่นพร้อมลุยงานได้ตลอดวัน[cite: 3]"
+            }
+        };
+
+        let currentIdx = 0;
+        let scores = { bear: 0, owl: 0, dolphin: 0, koala: 0 };
+
+        function startQuiz() {
+            document.getElementById('landing-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'block';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentIdx >= quizData.length) {
+                showResult();
+                return;
+            }
+            
+            document.getElementById('bar-fill').style.width = `${((currentIdx) / quizData.length) * 100}%`;
+            document.getElementById('q-count').innerText = `Question ${currentIdx + 1} of ${quizData.length}`;
+            
+            const currentQ = quizData[currentIdx];
+            document.getElementById('q-question').innerText = currentQ.q;
+            
+            const optionsDiv = document.getElementById('q-options');
+            optionsDiv.innerHTML = '';
+            
+            currentQ.a.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-card';
+                btn.innerText = opt.t;
+                btn.onclick = () => {
+                    scores[opt.v]++;
+                    currentIdx++;
+                    showQuestion();
+                };
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            
+            let maxAnimal = 'bear';
+            let maxScore = -1;
+            for (let animal in scores) {
+                if (scores[animal] > maxScore) {
+                    maxScore = scores[animal];
+                    maxAnimal = animal;
+                }
+            }
+            
+            const result = animals[maxAnimal];
+            document.getElementById('res-emoji').innerText = maxAnimal === 'bear' ? '🐻' : maxAnimal === 'owl' ? '🦉' : maxAnimal === 'dolphin' ? '🐬' : '🐨';
+            document.getElementById('res-name').innerText = result.name;
+            document.getElementById('res-desc').innerText = result.desc;
+            
+            // แสดงข้อมูลผลิตภัณฑ์ที่เหมาะกับสัตว์ชนิดนั้น ๆ แบบข้อความ
+            document.getElementById('res-routine-title').innerText = result.prod_title;
+            document.getElementById('res-routine-desc').innerText = result.prod_desc;
+        }
+    </script>
+</body>
+</html>
